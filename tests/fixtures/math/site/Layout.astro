@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Math fixture</title>
+  </head>
+  <body class="bg-background text-foreground">
+    <main class="app-layout">
+      <article class="app-prose max-w-app">
+        <slot />
+      </article>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  @import "../../../../src/styles/global.css";
+  @source inline("app-layout max-w-app bg-background text-foreground");
+</style>

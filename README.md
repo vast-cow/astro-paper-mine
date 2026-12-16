@@ -124,6 +124,27 @@ pnpm install
 pnpm dev
 ```
 
+## LaTeX in Markdown and MDX
+
+Use `\(x^2\)` for inline math. For display math, put `\[x^2\]` on its own line,
+or use `$$x^2$$`. Double-dollar displays can also use separate opening and
+closing lines.
+Single-dollar expressions such as `$x^2$` and shell variables such as `$HOME`
+stay literal. Use inline code for shell expressions with braces in MDX, such
+as `${PATH}`.
+
+Inline code and fenced code blocks show delimiters literally, including fences
+labeled `math`.
+
+```math
+\(x^2\)
+$$x^2$$
+```
+
+Astro renders formulas as self-contained SVGs at build time. The browser needs
+no MathJax scripts or math font downloads. Invalid TeX fails the build with the
+source location and MathJax error. Run `pnpm test:math` to check math rendering.
+
 ## Google Site Verification (optional)
 
 You can add your [Google Site Verification HTML tag](https://support.google.com/webmasters/answer/9008080#meta_tag_verification&zippy=%2Chtml-tag) by setting `site.googleVerification` in `astro-paper.config.ts`:

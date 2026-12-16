@@ -10,6 +10,7 @@ import sitemap from "@astrojs/sitemap";
 import { unified } from "@astrojs/markdown-remark";
 import remarkToc from "remark-toc";
 import remarkCollapse from "remark-collapse";
+import remarkMathExtended from "remark-math-extended";
 import rehypeCallouts from "rehype-callouts";
 import {
   transformerNotationDiff,
@@ -17,6 +18,7 @@ import {
   transformerNotationWordHighlight,
 } from "@shikijs/transformers";
 import { transformerFileName } from "./src/utils/transformers/fileName";
+import { remarkMathJax } from "./src/utils/remarkMathJax";
 import config from "./astro-paper.config";
 
 const locale = config.site.lang as "en" | "ja";
@@ -41,8 +43,13 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [
+        [
+          remarkMathExtended,
+          { backslashDelimiters: true, singleDollarTextMath: false },
+        ],
         remarkToc,
         [remarkCollapse, { test: "Table of contents" }],
+        remarkMathJax,
       ],
       rehypePlugins: [rehypeCallouts],
     }),
