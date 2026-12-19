@@ -110,25 +110,18 @@
     }
 
     .mermaid-diagram {
-      --mermaid-background: var(--background);
-      --mermaid-mainBkg: var(--muted);
-      --mermaid-primaryColor: var(--muted);
-      --mermaid-nodeTextColor: var(--foreground);
-      --mermaid-primaryTextColor: var(--foreground);
-      --mermaid-textColor: var(--foreground);
-      --mermaid-titleColor: var(--foreground);
-      --mermaid-lineColor: var(--accent);
-      --mermaid-nodeBorder: var(--accent);
-      --mermaid-primaryBorderColor: var(--accent);
-      --mermaid-edgeLabelBackground: var(--background);
-      --mermaid-flowchartEdgeLabelColor: var(--foreground);
-
       contain: inline-size;
 
       .mermaid-scroll {
-        @apply bg-background rounded border;
+        @apply rounded border;
+        --mermaid-auto-background: #fff;
+        color-scheme: light;
         overflow-x: auto;
         padding: 0.5rem;
+
+        @media (prefers-color-scheme: dark) {
+          --mermaid-auto-background: #13141f;
+        }
 
         > svg {
           display: block;
@@ -165,6 +158,10 @@
     pre {
       @apply focus-visible:outline-accent focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-dashed;
     }
+  }
+
+  html[data-theme="dark"] .app-prose .mermaid-scroll {
+    color-scheme: dark;
   }
 
   /* ===== Code Blocks & Syntax Highlighting ===== */

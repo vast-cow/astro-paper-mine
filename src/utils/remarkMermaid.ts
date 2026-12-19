@@ -6,12 +6,13 @@ import { createMermaid, MermaidError } from "mermaid";
 import type { Code, Root } from "mdast";
 import type { Plugin } from "unified";
 import { visit } from "unist-util-visit";
+import { mermaidTheme } from "./mermaidTheme";
 
 const mermaid = createMermaid();
 mermaid.initialize({
   deterministic: true,
   securityLevel: "strict",
-  theme: "base",
+  theme: "default",
   fontFamily:
     'Arimo, Arial, "Liberation Sans", "Hiragino Sans", Meiryo, "Noto Sans CJK JP", sans-serif',
 });
@@ -19,14 +20,19 @@ mermaid.initialize({
 export const remarkMermaid: Plugin<[], Root> = () => async (tree, file) => {
   const diagrams: {
     node: Code;
-    replace: (svg: string, width: number, height: number) => void;
+    replace: (
+      svg: string,
+      width: number,
+      height: number,
+      canvas: string
+    ) => void;
   }[] = [];
   visit(tree, "code", (node, index, parent) => {
     if (node.lang !== "mermaid" || index === undefined || !parent) return;
 
     diagrams.push({
       node,
-      replace(renderedSvg, width, height) {
+      replace(renderedSvg, width, height, canvas) {
         const svg = fromHtml(renderedSvg, { fragment: true }).children.find(
           child => child.type === "element" && child.tagName === "svg"
         );
@@ -56,6 +62,7 @@ export const remarkMermaid: Plugin<[], Root> = () => async (tree, file) => {
                 tagName: "div",
                 properties: {
                   className: ["mermaid-scroll"],
+                  style: `background-color: ${canvas}`,
                   tabIndex: 0,
                   role: "region",
                   ariaLabel: "Scrollable diagram",
@@ -104,11 +111,14 @@ export const remarkMermaid: Plugin<[], Root> = () => async (tree, file) => {
 
   for (const [index, { node, replace }] of diagrams.entries()) {
     try {
+      const { config } = await mermaid.prepare(node.value);
+      const { canvasColor, themeVariables } = mermaidTheme(config);
       const { svg, width, height } = await mermaid.render(
         `mermaid-${documentId}-${index + 1}`,
-        node.value
+        node.value,
+        themeVariables && { config: { themeVariables } }
       );
-      replace(svg, width, height);
+      replace(svg, width, height, canvasColor);
     } catch (error) {
       const start = node.position?.start;
       let place = start;

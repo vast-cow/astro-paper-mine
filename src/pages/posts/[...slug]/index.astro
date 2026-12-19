@@ -536,20 +536,23 @@ const ogImage = ogImageUrl
         return;
       }
 
-      // Give the standalone SVG the palette otherwise inherited from the page.
+      // Keep the page's chosen scheme when the SVG is opened on its own.
       const svg = trigger.cloneNode(true);
       const styles = getComputedStyle(trigger);
-      const variables = new Set(
-        Array.from(
-          svg.outerHTML.matchAll(/var\((--mermaid-[\w-]+)/g),
-          match => match[1]
-        )
-      );
-      for (const variable of variables) {
-        const value = styles.getPropertyValue(variable);
-        if (value) svg.style.setProperty(variable, value);
+      svg.style.colorScheme = styles.colorScheme;
+      svg.style.backgroundColor = getComputedStyle(
+        trigger.parentElement
+      ).backgroundColor;
+
+      // Explicit theme: auto uses media queries. Freeze those palette entries
+      // to the values in use when the preview opens.
+      const themeRule =
+        trigger.querySelector(":scope > style")?.sheet?.cssRules[0];
+      if (themeRule instanceof CSSStyleRule) {
+        for (const name of themeRule.style) {
+          svg.style.setProperty(name, styles.getPropertyValue(name));
+        }
       }
-      svg.style.backgroundColor = styles.getPropertyValue("--background");
       svg.setAttribute("role", "img");
       svg.removeAttribute("tabindex");
       svg.removeAttribute("aria-haspopup");
