@@ -99,6 +99,7 @@
     }
 
     .math-display {
+      @apply text-foreground;
       display: block;
       contain: inline-size;
       overflow-x: auto;
