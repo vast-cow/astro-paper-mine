@@ -71,17 +71,19 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
   },
-  fonts: [
-    {
-      name: "Google Sans Code",
-      cssVariable: "--font-google-sans-code",
-      provider: fontProviders.google(),
-      fallbacks: ["monospace"],
-      weights: [300, 400, 500, 600, 700],
-      styles: ["normal", "italic"],
-      formats: ["woff", "ttf"],
-    },
-  ],
+  fonts:
+    locale === "en"
+      ? [
+          {
+            name: "Google Sans Code",
+            cssVariable: "--font-google-sans-code",
+            provider: fontProviders.google(),
+            weights: [400, 700],
+            styles: ["normal"],
+            formats: ["ttf"],
+          },
+        ]
+      : undefined,
   env: {
     schema: {
       PUBLIC_GOOGLE_SITE_VERIFICATION: envField.string({
