@@ -19,6 +19,7 @@ import {
 } from "@shikijs/transformers";
 import { transformerFileName } from "./src/utils/transformers/fileName";
 import { remarkMathJax } from "./src/utils/remarkMathJax";
+import { remarkMermaid } from "./src/utils/remarkMermaid";
 import config from "./astro-paper.config";
 
 const locale = config.site.lang as "en" | "ja";
@@ -50,9 +51,11 @@ export default defineConfig({
         remarkToc,
         [remarkCollapse, { test: "Table of contents" }],
         remarkMathJax,
+        remarkMermaid,
       ],
       rehypePlugins: [rehypeCallouts],
     }),
+    syntaxHighlight: { type: "shiki", excludeLangs: ["math", "mermaid"] },
     shikiConfig: {
       themes: { light: "min-light", dark: "night-owl" },
       defaultColor: false,

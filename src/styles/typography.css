@@ -120,6 +120,47 @@
       }
     }
 
+    .mermaid-diagram {
+      --mermaid-background: var(--background);
+      --mermaid-mainBkg: var(--muted);
+      --mermaid-primaryColor: var(--muted);
+      --mermaid-nodeTextColor: var(--foreground);
+      --mermaid-primaryTextColor: var(--foreground);
+      --mermaid-textColor: var(--foreground);
+      --mermaid-titleColor: var(--foreground);
+      --mermaid-lineColor: var(--accent);
+      --mermaid-nodeBorder: var(--accent);
+      --mermaid-primaryBorderColor: var(--accent);
+      --mermaid-edgeLabelBackground: var(--background);
+      --mermaid-flowchartEdgeLabelColor: var(--foreground);
+
+      contain: inline-size;
+
+      .mermaid-scroll {
+        @apply bg-background rounded border;
+        overflow-x: auto;
+        padding: 0.5rem;
+
+        > svg {
+          display: block;
+          margin-inline: auto;
+        }
+
+        > svg[role="button"] {
+          cursor: zoom-in;
+        }
+      }
+
+      .mermaid-source {
+        display: block;
+        margin-block-start: 0.5rem;
+
+        pre > code {
+          @apply bg-transparent p-0 text-inherit;
+        }
+      }
+    }
+
     blockquote {
       @apply border-s-accent/80 wrap-break-word opacity-80;
     }

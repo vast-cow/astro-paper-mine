@@ -145,6 +145,25 @@ Astro renders formulas as self-contained SVGs at build time. The browser needs
 no MathJax scripts or math font downloads. Invalid TeX fails the build with the
 source location and MathJax error. Run `pnpm test:math` to check math rendering.
 
+## Mermaid in Markdown and MDX
+
+Use a `mermaid` code fence in an `.md` or `.mdx` file.
+
+````markdown
+```mermaid
+flowchart LR
+    accTitle: Publishing workflow
+    A[記事を作成] --> B[Build] --> C[Publish]
+```
+````
+
+Astro renders Mermaid 13 diagrams as inline SVG during the build. They follow
+the site theme, support Japanese labels, and scroll horizontally when needed.
+Click a diagram in an article to enlarge or download it, or expand **Mermaid
+source** to view and copy the original code. Invalid diagrams fail the build
+with the source location and Mermaid error. Run `pnpm test:mermaid` to check
+Markdown and MDX rendering.
+
 ## Google Site Verification (optional)
 
 You can add your [Google Site Verification HTML tag](https://support.google.com/webmasters/answer/9008080#meta_tag_verification&zippy=%2Chtml-tag) by setting `site.googleVerification` in `astro-paper.config.ts`:
