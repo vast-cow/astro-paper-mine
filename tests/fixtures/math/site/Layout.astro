@@ -1,9 +1,22 @@
+---
+interface Props {
+  frontmatter: { mathJaxCss?: string };
+}
+
+const { mathJaxCss } = Astro.props.frontmatter;
+---
+
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Math fixture</title>
+    {
+      mathJaxCss && (
+        <style is:inline id="MJX-CHTML-styles" set:html={mathJaxCss} />
+      )
+    }
   </head>
   <body class="bg-background text-foreground">
     <main class="app-layout">

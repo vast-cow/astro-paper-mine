@@ -11,6 +11,8 @@ import { visit } from "unist-util-visit";
 const run = promisify(execFile);
 const project = new URL("..", import.meta.url);
 const codeSample = String.raw`\(x^2\) \[x^2\] $$x^2$$`;
+const fontBase =
+  "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-newcm-font@4.1.3/chtml/woff2/";
 const configScript = `
   import { build } from "astro";
   import { relative, resolve } from "node:path";
@@ -56,7 +58,17 @@ const hasClass = (node, name) => node.properties.className?.includes(name);
 const text = node => node.value ?? node.children?.map(text).join("") ?? "";
 const displayModes = formulas => formulas.map(node => node.properties.display);
 
-test("Markdown and MDX build complete and accessible SVG equations", async t => {
+function mathCss(tree) {
+  const styles = tagged(tree, "style").filter(node =>
+    text(node).includes("mjx-container[")
+  );
+  assert.equal(styles.length, 1);
+  assert.equal(styles[0].properties.id, "MJX-CHTML-styles");
+  assert.ok(tagged(tagged(tree, "head")[0], "style").includes(styles[0]));
+  return text(styles[0]);
+}
+
+test("Markdown and MDX build complete and accessible CHTML equations", async t => {
   const dist = await buildFixture(t, "site");
 
   for (const page of ["markdown", "mdx"]) {
@@ -64,6 +76,14 @@ test("Markdown and MDX build complete and accessible SVG equations", async t => 
       const html = await readFile(join(dist, page, "index.html"), "utf8");
       const tree = fromHtml(html);
       const equations = math(tree);
+      const css = mathCss(tree);
+      const fontUrls = [...css.matchAll(/url\("([^"]+)"\)/g)];
+      assert.ok(fontUrls.length > 0);
+      for (const [, url] of fontUrls) {
+        assert.ok(url.startsWith(fontBase) && url.endsWith(".woff2"), url);
+      }
+      assert.match(css, /\.mjx-c27FF\b/);
+      assert.doesNotMatch(css, /mjx-msqrt\b/);
       assert.deepEqual(displayModes(equations), [
         undefined,
         undefined, // Inline parentheses
@@ -131,44 +151,30 @@ test("Markdown and MDX build complete and accessible SVG equations", async t => 
         )
       );
       assert.doesNotMatch(html, /data-mjx-error|data-mml-node="merror"/);
+      assert.doesNotMatch(html, /:\s*(?:NaN|[+-]?Infinity)(?:em|px|ex|%|;)/);
 
       for (const equation of equations) {
-        const [svg] = equation.children;
-        assert.equal(svg.tagName, "svg");
-        assert.equal(svg.properties.role, "img");
-        assert.equal(svg.properties.focusable, "false");
-        assert.ok(svg.properties.ariaLabel);
-        assert.ok(svg.properties.width && svg.properties.height);
-        assert.ok(
-          svg.properties.viewBox ||
-            (svg.properties.dataMjxViewbox && tagged(svg, "svg").length > 0)
-        );
-        assert.match(svg.properties.style, /vertical-align:/);
-
-        const glyphs = new Set(
-          tagged(svg, "path").map(node => node.properties.id)
-        );
-        const uses = tagged(svg, "use");
-        assert.ok(uses.length > 0, "glyph paths are in the SVG");
-        for (const {
-          properties: { href },
-        } of uses) {
-          assert.ok(href.startsWith("#") && glyphs.has(href.slice(1)), href);
-        }
-        for (const {
-          properties: { href },
-        } of tagged(svg, "a")) {
-          assert.ok(
-            href.startsWith("#") &&
-              ids.includes(decodeURIComponent(href.slice(1))),
-            href
-          );
-        }
+        assert.equal(equation.properties.jax, "CHTML");
+        assert.equal(equation.properties.role, "math");
+        assert.ok(equation.properties.ariaLabel);
+        assert.equal(tagged(equation, "svg").length, 0);
+        assert.ok(tagged(equation, "mjx-c").length > 0);
       }
 
-      const labels = equations.map(
-        node => node.children[0].properties.ariaLabel
+      const [reference] = equations.filter(node =>
+        node.properties.ariaLabel.startsWith("\\eqref")
       );
+      const links = tagged(reference, "a");
+      assert.equal(links.length, 1);
+      assert.equal(text(links[0]), "(1)");
+      const href = links[0].properties.href;
+      assert.ok(href.startsWith("#"));
+      const targetId = decodeURIComponent(href.slice(1));
+      assert.equal(targetId, "mjx-eqn:eq:matrix");
+      const [target] = elements(tree, node => node.properties.id === targetId);
+      assert.equal(text(target), "(1)");
+
+      const labels = equations.map(node => node.properties.ariaLabel);
       assert.equal(labels[0], "x^2");
       for (const command of [
         "\\boxed",
@@ -184,16 +190,39 @@ test("Markdown and MDX build complete and accessible SVG equations", async t => 
         );
       }
       const taggedMatrix = equations.find(node =>
-        node.children[0].properties.ariaLabel.includes("\\begin{pmatrix}")
+        node.properties.ariaLabel.includes("\\begin{pmatrix}")
       );
       assert.ok(
-        tagged(taggedMatrix, "path").some(node =>
-          node.properties.id?.endsWith("-27FF")
+        tagged(taggedMatrix, "mjx-c").some(
+          node => hasClass(node, "mjx-c27FF") && text(node) === "⟿"
         ),
         "a packaged dynamic glyph rendered inside a labeled equation"
       );
+      const macro = equations.find(node =>
+        node.properties.ariaLabel.startsWith("\\newcommand")
+      );
+      assert.equal(text(macro), "42");
     });
   }
+
+  await t.test(
+    "styles use only the current article's glyphs and wrappers",
+    async () => {
+      const tree = fromHtml(
+        await readFile(join(dist, "isolated", "index.html"), "utf8")
+      );
+      assert.equal(math(tree).length, 1);
+      const css = mathCss(tree);
+      assert.match(css, /mjx-msqrt\b/);
+      assert.doesNotMatch(css, /\.mjx-c27FF\b|mjx-mtable\b/);
+    }
+  );
+
+  await t.test("pages without formulas omit math styles", async () => {
+    const html = await readFile(join(dist, "plain", "index.html"), "utf8");
+    assert.doesNotMatch(html, /MJX-CHTML-styles|@mathjax\/mathjax-newcm-font/);
+    assert.equal(math(fromHtml(html)).length, 0);
+  });
 });
 
 test("invalid TeX fails the Astro production build with a source location", async t => {

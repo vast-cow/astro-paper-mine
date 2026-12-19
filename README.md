@@ -141,9 +141,13 @@ labeled `math`.
 $$x^2$$
 ```
 
-Astro renders formulas as self-contained SVGs at build time. The browser needs
-no MathJax scripts or math font downloads. Invalid TeX fails the build with the
-source location and MathJax error. Run `pnpm test:math` to check math rendering.
+Astro renders formulas as static CommonHTML (CHTML) with MathJax 4.1.3 at build
+time and inlines the styles each page needs in its `<head>`. Formulas work with
+JavaScript disabled. The browser loads MathJax New Computer Modern WOFF2 fonts
+on demand from jsDelivr, pinned to version 4.1.3. Math may display incorrectly
+when the CDN is unavailable or the reader is offline. Invalid TeX fails the build
+with the source location and MathJax error. Run `pnpm test:math` to check math
+rendering.
 
 ## Mermaid in Markdown and MDX
 

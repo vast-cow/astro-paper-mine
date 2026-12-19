@@ -12,6 +12,7 @@ type Props = {
   description?: string;
   ogImage?: string;
   canonicalURL?: string;
+  mathJaxCss?: string;
 };
 
 const { site } = config;
@@ -21,6 +22,7 @@ const {
   description = site.description,
   ogImage = resolveDefaultOgImagePath(config),
   canonicalURL = new URL(Astro.url.pathname, Astro.site).href,
+  mathJaxCss,
 } = Astro.props;
 
 const socialImageURL = new URL(ogImage, Astro.site ?? Astro.url);
@@ -85,6 +87,12 @@ const rssHref = getRelativeLocaleUrl(
 
     <!-- Extra head content injected by child layouts (e.g. JSON-LD, article meta) -->
     <slot name="head" />
+
+    {
+      mathJaxCss && (
+        <style is:inline id="MJX-CHTML-styles" set:html={mathJaxCss} />
+      )
+    }
 
     {
       site.googleVerification && (

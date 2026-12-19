@@ -93,30 +93,18 @@
       @apply flex-[1_0_100%] bg-inherit p-0;
     }
 
-    mjx-container[jax="SVG"] {
-      direction: ltr;
-      white-space: nowrap;
-
-      svg {
-        overflow: visible;
-      }
-
-      > svg {
-        display: inline-block;
-      }
+    mjx-container[jax="CHTML"]:not([display]) {
+      display: inline-block;
+      vertical-align: baseline;
     }
 
     .math-display {
-      @apply text-foreground;
       display: block;
       contain: inline-size;
       overflow-x: auto;
-      margin-block: 0.7em;
-      padding: 0.3em 2px;
-      text-align: center;
 
-      > mjx-container[width="full"] {
-        display: block;
+      > mjx-container:not([width="full"]) {
+        min-inline-size: max-content;
       }
     }
 
